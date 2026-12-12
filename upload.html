@@ -53,7 +53,7 @@ form.f{display:flex;flex-direction:column;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .check{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--ho2)}
-/* 성인 체크: 눈에 잘 띄게 */
+/* 비밀 체크: 눈에 잘 띄게 */
 .adult{flex-direction:row!important;align-items:center;gap:12px!important;min-height:56px;padding:10px 14px;border:2px dashed var(--adult);border-radius:16px;background:var(--blush2);cursor:pointer;color:var(--ink)}
 .adult input{width:26px;height:26px;accent-color:var(--adult);flex:none}
 .adult b{font-size:16px;color:var(--adult)}
@@ -219,7 +219,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
         <form class="f" id="postForm" novalidate>
           <div class="editing" id="editingBar" hidden><span id="editingTxt"></span><button class="btn sm" type="button" id="stopEdit">새 글 쓰기로</button></div>
           <div class="draft" id="draftBar" hidden><span id="draftTxt">임시저장해 둔 내용을 불러왔어요.</span><button class="btn sm" type="button" id="dropDraft">버리고 새로 쓰기</button></div>
-          <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인 글</b><small>체크하면 비밀 서랍(성인 비번)으로 들어가요. HO1 글·HO2 글 서랍에는 안 보여요.</small></span></label>
+          <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀 글</b><small>체크하면 비밀 서랍(비번)으로 들어가요. HO1 글·HO2 글 서랍에는 안 보여요.</small></span></label>
           <div class="drawer-info" id="drawerInfo"><span>서랍</span><b id="drawerName"></b><small style="color:var(--ink3)">로그인한 사람 기준으로 자동</small></div>
           <label>제목<input name="title" maxlength="200" required autocomplete="off"></label>
           <label>접었을 때 보이는 문구 <small>비워 두면 제목이 보여요</small><input name="fold_text" maxlength="120" autocomplete="off" placeholder="예: 출발 전날 밤, 둘이 나눈 이야기"></label>
@@ -256,7 +256,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
           <div class="modebar"><b id="artMode"></b><span id="artHint"></span><button class="btn sm" type="button" id="artClear">목록 비우기</button></div>
           <ul class="pages" id="pages" aria-label="올릴 장 (끌어서 순서 바꾸기)"></ul>
           <form class="f" id="artMeta" novalidate style="margin-top:16px">
-            <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인</b><small>체크하면 그림 보기의 성인 탭(비번)에만 보여요</small></span></label>
+            <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀</b><small>체크하면 그림 보기의 비밀 탭(비번)에만 보여요</small></span></label>
             <label>제목 <small id="titleHint"></small><input name="title" maxlength="200" autocomplete="off"></label>
             <label>접었을 때 보이는 문구 <small>비워 두면 제목이 보여요</small><input name="fold_text" maxlength="120" autocomplete="off"></label>
             <div class="grid2">
@@ -286,7 +286,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
         <div class="bulk" id="lbulk" hidden>
           <label class="lbl">모두 같은 시나리오<input class="in" id="lbulkSc" list="scList" maxlength="60" placeholder="시나리오 이름"></label>
           <label class="lbl">모두 같은 날짜<input class="in" type="date" id="lbulkDate"></label>
-          <label class="adult mini"><input type="checkbox" id="lbulkAdult"><b>모두 성인</b></label>
+          <label class="adult mini"><input type="checkbox" id="lbulkAdult"><b>모두 비밀</b></label>
           <button class="btn sm" type="button" id="lbulkApply">적용</button>
           <button class="btn sm" type="button" id="lbulkClear" style="margin-left:auto">목록 비우기</button>
         </div>
@@ -324,7 +324,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
               <label class="v-fumble"><input type="radio" name="verdict" value="fumble"><span>💀 대실패</span></label>
               <label><input type="radio" name="verdict" value="other"><span>기타</span></label>
             </div>
-            <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인</b><small>체크하면 기록장의 성인 탭(비번)에만 보여요</small></span></label>
+            <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀</b><small>체크하면 기록장의 비밀 탭(비번)에만 보여요</small></span></label>
             <label>접었을 때 보이는 문구 <small>비우면 날짜가 보여요</small><input name="fold_text" maxlength="120" autocomplete="off"></label>
             <div class="grid3">
               <label>시나리오 이름<input name="scenario" list="scList" maxlength="60" autocomplete="off"></label>
@@ -375,7 +375,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
     <label>접었을 때 보이는 문구 <small>비워 두면 제목이 보여요</small><input name="fold_text" maxlength="120"></label>
     <label>한 줄 설명<input name="caption" maxlength="200"></label>
     <label>날짜<input name="drawn_on" type="date"></label>
-    <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인 그림</b><small>그림 보기의 성인 탭(비번)에만 보여요</small></span></label>
+    <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀 그림</b><small>그림 보기의 비밀 탭(비번)에만 보여요</small></span></label>
     <p class="err" id="artDlgErr" role="alert"></p>
     <div class="row end"><button class="btn" type="button" id="artDlgCancel">취소</button><button class="btn ink" type="submit" id="artDlgSave">저장</button></div>
   </form>
@@ -397,7 +397,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
       <label class="v-fumble"><input type="radio" name="verdict2" value="fumble"><span>💀 대실패</span></label>
       <label><input type="radio" name="verdict2" value="other"><span>기타</span></label>
     </div>
-    <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인</b><small>기록장의 성인 탭(비번)에만 보여요</small></span></label>
+    <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀</b><small>기록장의 비밀 탭(비번)에만 보여요</small></span></label>
     <label>접었을 때 보이는 문구 <small>비우면 날짜</small><input name="fold_text" maxlength="120"></label>
     <div class="grid3">
       <label>시나리오 이름<input name="scenario" list="scList" maxlength="60"></label>
@@ -417,7 +417,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
     <label>제목 <small>펼쳤을 때 위에 보여요</small><input name="title" maxlength="200" required></label>
     <label>날짜<input name="played_on" type="date"></label>
     <label>PDF 바꾸기 <small>안 고르면 그대로</small><input type="file" name="file" accept="application/pdf,.pdf"></label>
-    <label class="adult"><input type="checkbox" name="is_adult"><span><b>성인 로그</b><small>TV의 성인 묶음(비번)에만 보여요</small></span></label>
+    <label class="adult"><input type="checkbox" name="is_adult"><span><b>비밀 로그</b><small>TV의 비밀 묶음(비번)에만 보여요</small></span></label>
     <p class="err" id="logDlgErr" role="alert"></p>
     <div class="row end"><button class="btn" type="button" id="logDlgCancel">취소</button><button class="btn ink" type="submit" id="logDlgSave">저장</button></div>
   </form>
@@ -432,7 +432,7 @@ dialog h2{margin:0 0 14px;font:400 22px 'Jua',sans-serif}
 {
 const P = window.PUBAM, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-const DRAWER = { ho1: 'HO1 글', ho2: 'HO2 글', secret: '비밀 서랍 (성인)' };
+const DRAWER = { ho1: 'HO1 글', ho2: 'HO2 글', secret: '비밀 서랍' };
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const dot = s => (s || '').replace(/-/g, '.');
@@ -816,7 +816,7 @@ function renderLogs(){
         <div class="meta"><span>${esc(it.file.name)}</span> · <span class="st"></span><button class="btn sm" type="button" data-rm aria-label="이 PDF 빼기">빼기</button></div>
         <label class="sr" for="ls-${it.key}">시나리오 이름</label><input class="in" id="ls-${it.key}" data-k="scenario" list="scList" maxlength="60" placeholder="시나리오 이름 (필수)">
         <label class="sr" for="lo-${it.key}">접었을 때 보이는 문구</label><input class="in" id="lo-${it.key}" data-k="fold_text" maxlength="120" placeholder="접었을 때 보이는 문구 (비우면 파일 이름)">
-        <div class="two"><label class="sr" for="ld-${it.key}">날짜</label><input class="in" id="ld-${it.key}" type="date" data-k="played_on">${adultBox('la-' + it.key, '성인')}</div>
+        <div class="two"><label class="sr" for="ld-${it.key}">날짜</label><input class="in" id="ld-${it.key}" type="date" data-k="played_on">${adultBox('la-' + it.key, '비밀')}</div>
       </div>`;
     return li;
   }, '50MB');
@@ -871,22 +871,22 @@ function renderManage(){
   const acts = (k, id) => `<span class="acts"><button class="btn sm" type="button" data-${k}e="${id}">수정</button><button class="btn sm danger" type="button" data-${k}d="${id}">삭제</button></span>`;
   $('postList').innerHTML = ps.length ? ps.map(p => `<li>
     <span class="who ${p.author}" title="${p.author.toUpperCase()} PL"></span>
-    <span class="t"><b>${p.is_adult ? '<span class="badge">성인</span>' : ''}${esc(shown(p))}</b><small>${p.is_adult ? '비밀 서랍' : DRAWER[p.author]} · ${esc(folderName(p.folder_id))} · ${dot(p.written_on) || '날짜 없음'}</small></span>
+    <span class="t"><b>${p.is_adult ? '<span class="badge">비밀</span>' : ''}${esc(shown(p))}</b><small>${p.is_adult ? '비밀 서랍' : DRAWER[p.author]} · ${esc(folderName(p.folder_id))} · ${dot(p.written_on) || '날짜 없음'}</small></span>
     ${acts('p', p.id)}</li>`).join('') : '<li class="empty" style="border:0">아직 올린 글이 없어요.</li>';
   $('artList').innerHTML = as.length ? as.map(a => `<li>
     <span class="who ${a.author}" title="${a.author.toUpperCase()} PL"></span>
     <img src="${esc(pubUrl(a.image_path))}" alt="" loading="lazy">
-    <span class="t"><b>${a.is_adult ? '<span class="badge">성인</span>' : ''}${a.kind === 'comic' ? `<span class="badge comic">${pagesOf(a).length}장</span>` : ''}${esc(shown(a))}</b><small>${dot(a.drawn_on) || '날짜 없음'}${a.caption ? ' · ' + esc(a.caption) : ''}</small></span>
+    <span class="t"><b>${a.is_adult ? '<span class="badge">비밀</span>' : ''}${a.kind === 'comic' ? `<span class="badge comic">${pagesOf(a).length}장</span>` : ''}${esc(shown(a))}</b><small>${dot(a.drawn_on) || '날짜 없음'}${a.caption ? ' · ' + esc(a.caption) : ''}</small></span>
     ${acts('a', a.id)}</li>`).join('') : '<li class="empty" style="border:0">아직 올린 그림이 없어요.</li>';
   $('logList').innerHTML = ls.length ? ls.map(l => `<li>
     <span class="pdfs" aria-hidden="true">${l.pdf_path ? 'PDF' : '글'}</span>
-    <span class="t"><b>${l.is_adult ? '<span class="badge">성인</span>' : ''}${esc(shown(l))}</b><small>${esc(l.scenario)} · ${dot(l.played_on) || '날짜 없음'}</small></span>
+    <span class="t"><b>${l.is_adult ? '<span class="badge">비밀</span>' : ''}${esc(shown(l))}</b><small>${esc(l.scenario)} · ${dot(l.played_on) || '날짜 없음'}</small></span>
     ${acts('l', l.id)}</li>`).join('') : '<li class="empty" style="border:0">아직 올린 로그가 없어요.</li>';
   const rs = RECS.filter(r => filter === 'all' || r.author === P.member.slot);
   $('recList').innerHTML = rs.length ? rs.map(r => `<li>
     <span class="who ${r.author || ''}" title="${(r.author || '').toUpperCase()} PL"></span>
     <img src="${esc(pubUrl(r.image_path))}" alt="" loading="lazy">
-    <span class="t"><b><span class="badge ${r.type}">${RT_SHORT[r.type]}</span>${r.verdict && r.verdict !== 'other' ? `<span class="badge ${r.verdict}">${VERD[r.verdict]}</span>` : ''}${r.is_adult ? '<span class="badge">성인</span>' : ''}${(r.pages || []).length > 1 ? `<span class="badge comic">${r.pages.length}장</span>` : ''}${esc(r.fold_text || dot(r.played_on) || '(문구 없음)')}</b><small>${esc(r.scenario || '시나리오 없음')}${r.session_no != null ? ' · ' + r.session_no + '회' : ''} · ${dot(r.played_on) || '날짜 없음'}</small></span>
+    <span class="t"><b><span class="badge ${r.type}">${RT_SHORT[r.type]}</span>${r.verdict && r.verdict !== 'other' ? `<span class="badge ${r.verdict}">${VERD[r.verdict]}</span>` : ''}${r.is_adult ? '<span class="badge">비밀</span>' : ''}${(r.pages || []).length > 1 ? `<span class="badge comic">${r.pages.length}장</span>` : ''}${esc(r.fold_text || dot(r.played_on) || '(문구 없음)')}</b><small>${esc(r.scenario || '시나리오 없음')}${r.session_no != null ? ' · ' + r.session_no + '회' : ''} · ${dot(r.played_on) || '날짜 없음'}</small></span>
     ${acts('r', r.id)}</li>`).join('') : '<li class="empty" style="border:0">아직 올린 기록이 없어요.</li>';
 }
 $('v-manage').addEventListener('click', async e => {

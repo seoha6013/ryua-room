@@ -202,7 +202,7 @@ body.pl .pl-only{align-items:center}
   <nav class="tabs" role="tablist" aria-label="서랍">
     <button class="tab" role="tab" id="t-mine" data-tab="mine" style="--d:var(--blush)"><span class="knob" aria-hidden="true"></span>HO1 글</button>
     <button class="tab" role="tab" id="t-yours" data-tab="yours" style="--d:var(--lav)"><span class="knob" aria-hidden="true"></span>HO2 글</button>
-    <button class="tab" role="tab" id="t-secret" data-tab="secret" style="--d:#fff"><span class="knob" aria-hidden="true"></span>비밀 서랍<small>성인</small></button>
+    <button class="tab" role="tab" id="t-secret" data-tab="secret" style="--d:#fff"><span class="knob" aria-hidden="true"></span>비밀 서랍</button>
     <button class="tab" role="tab" id="t-log" data-tab="log" style="--d:var(--blush)"><span class="knob" aria-hidden="true"></span>수정기록</button>
   </nav>
 
@@ -222,7 +222,7 @@ body.pl .pl-only{align-items:center}
 <footer class="foot">
   <span id="whoami">불러오는 중…</span>
   <span class="foot-btns">
-    <button class="chip-btn pl-only" type="button" id="setPw">성인 비번 바꾸기</button>
+    <button class="chip-btn pl-only" type="button" id="setPw">비밀번호 바꾸기</button>
     <button class="chip-btn" type="button" id="authBtn">PL 로그인</button>
   </span>
 </footer>
@@ -284,7 +284,7 @@ function postHTML(p){
   return `<details class="post" id="p-${p.id}" data-id="${p.id}">
     <summary>
       <span class="who" style="--w:${PEOPLE[p.author].color}" title="${esc(PEOPLE[p.author].name)}"></span>
-      <span class="ptitle">${p.head ? `<span class="hd">${esc(p.head)}</span>` : ''}${p.is_adult ? '<span class="hd adult">성인</span>' : ''}${esc(p.fold_text || p.title)}</span>
+      <span class="ptitle">${p.head ? `<span class="hd">${esc(p.head)}</span>` : ''}${p.is_adult ? '<span class="hd adult">비밀</span>' : ''}${esc(p.fold_text || p.title)}</span>
       <span class="pmeta">${p.written_on ? p.written_on.replace(/-/g, '.') : day(p.created_at)}${edited ? ' (고침)' : ''} · ${esc(p.kind)} · 댓글 ${c.length}</span>
       <span class="ptags">${(p.tags || []).map(t => `<span>#${esc(t)}</span>`).join('')}</span>
     </summary>
@@ -362,9 +362,9 @@ function render(){
     summary.textContent = `${PEOPLE[who].name}의 글 ${list.length}편` + (term ? ` · "${q.value.trim()}" 검색 결과` : '');
   } else if (tab === 'secret') {
     if (!P.isPL() && adultPw === null) {
-      summary.textContent = '성인 비밀번호로 잠긴 서랍이에요.';
-      html = `<div class="lock"><h2>비밀 서랍</h2><p>성인 연령 제한 글이 들어 있어요. 비밀번호를 입력하면 열려요.</p>
-        <form id="lockForm"><label class="sr" for="pw">성인 비밀번호</label><input id="pw" type="password" placeholder="비밀번호" autocomplete="off" required><button type="submit">열기</button></form>
+      summary.textContent = '비밀번호로 잠긴 서랍이에요.';
+      html = `<div class="lock"><h2>비밀 서랍</h2><p>비밀 글이 들어 있어요. 비밀번호를 입력하면 열려요.</p>
+        <form id="lockForm"><label class="sr" for="pw">비밀번호</label><input id="pw" type="password" placeholder="비밀번호" autocomplete="off" required><button type="submit">열기</button></form>
         <p class="note" id="lockErr" role="alert"></p></div>`;
     } else {
       const list = ADULT.filter(p => match(p, term));
@@ -374,12 +374,12 @@ function render(){
   } else {
     const rows = LOG.filter(l => !term || (l.title || '').toLowerCase().includes(term));
     summary.textContent = `최근 기록 ${rows.length}개`;
-    const ADULT_WHAT = { posts: '성인 글 1편', artworks: '성인 그림 1장', logs: '성인 로그 1개' };
+    const ADULT_WHAT = { posts: '비밀 글 1편', artworks: '비밀 그림 1장', logs: '비밀 로그 1개' };
     html = rows.length ? `<ul class="log">${rows.map(l => {
       const by = PEOPLE[l.actor] || { name: '누군가', color: '#fff' };
-      /* 기록장: "명장면 올림", "명예의 전당 올림" (성인은 문구를 가리고 "성인 명장면 1개 올림") */
-      if (l.table_name === 'records') return `<li style="--w:${by.color}"><time>${stamp(l.at)}</time><span class="act"><b>${esc(by.name)}</b> 님이 ${l.is_adult ? '성인 ' + esc(l.title || '기록') + ' 1개' : esc(l.title || '기록')} ${esc(l.action)}</span></li>`;
-      if (l.is_adult) return `<li style="--w:${by.color}"><time>${stamp(l.at)}</time><span class="act"><b>${esc(by.name)}</b> 님이 ${ADULT_WHAT[l.table_name] || '성인 콘텐츠'} ${esc(l.action)}</span></li>`;   /* 성인 글·그림은 제목을 가림 */
+      /* 기록장: "명장면 올림", "명예의 전당 올림" (비밀은 문구를 가리고 "비밀 명장면 1개 올림") */
+      if (l.table_name === 'records') return `<li style="--w:${by.color}"><time>${stamp(l.at)}</time><span class="act"><b>${esc(by.name)}</b> 님이 ${l.is_adult ? '비밀 ' + esc(l.title || '기록') + ' 1개' : esc(l.title || '기록')} ${esc(l.action)}</span></li>`;
+      if (l.is_adult) return `<li style="--w:${by.color}"><time>${stamp(l.at)}</time><span class="act"><b>${esc(by.name)}</b> 님이 ${ADULT_WHAT[l.table_name] || '비밀 콘텐츠'} ${esc(l.action)}</span></li>`;   /* 비밀 글·그림은 제목을 가림 */
       const p = l.table_name === 'posts' && l.action !== '삭제' ? allPosts().find(x => String(x.id) === l.row_id) : null;
       const what = p ? `<a data-goto="${p.id}">${esc(l.title)}</a>` : `<span>${esc(l.title || '')}</span>`;
       const kind = l.table_name === 'posts' ? '' : `${esc(TABLE_NAME[l.table_name] || l.table_name)} `;
@@ -457,7 +457,7 @@ view.addEventListener('submit', async e => {
   const id = +f.dataset.id, name = f.name.value.trim(), text = f.text.value.trim();
   if (!name || !text) return;
   const btn = f.querySelector('button'); btn.disabled = true;
-  /* 게스트는 성인 글 댓글을 바로 다시 읽을 수 없어서, 저장만 하고 화면에는 직접 붙임 */
+  /* 게스트는 비밀 글 댓글을 바로 다시 읽을 수 없어서, 저장만 하고 화면에는 직접 붙임 */
   const r = await sb.from('comments').insert({ target_type: 'post', target_id: id, name, body: text });
   btn.disabled = false;
   if (r.error) { toast(P.msg(r.error)); return; }
@@ -588,10 +588,10 @@ document.body.classList.toggle('pl', false);
 const authBtn = document.getElementById('authBtn');
 authBtn.addEventListener('click', () => { if (P.isPL()) P.logout(); else P.openLogin(); });
 document.getElementById('setPw').addEventListener('click', async () => {
-  const pw = prompt('새 성인 비밀번호 (4자 이상)\n게스트가 비밀 서랍을 열 때 쓰는 비번이에요.');
+  const pw = prompt('새 비밀번호 (4자 이상)\n게스트가 비밀 서랍을 열 때 쓰는 비번이에요.');
   if (pw == null) return;
   const res = await sb.rpc('set_adult_password', { pw });
-  toast(res.error ? (/too_short/.test(res.error.message) ? '4자 이상으로 해 주세요' : P.msg(res.error)) : '성인 비번을 바꿨어요');
+  toast(res.error ? (/too_short/.test(res.error.message) ? '4자 이상으로 해 주세요' : P.msg(res.error)) : '비밀번호를 바꿨어요');
 });
 let lastPL = null;
 P.onAuth(() => {

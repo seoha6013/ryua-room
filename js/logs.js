@@ -1,6 +1,6 @@
 /* TV = 로그 백업. 서버 logs 표 + media 저장소(PDF·캡처).
    시나리오별 묶음(접기/펼치기) → 로그(접기/펼치기) → PDF(페이지가 위아래로 이어지는 스크롤) / 본문·캡처.
-   성인 로그는 '성인 로그' 묶음에만, 게스트는 성인 비번을 넣어야 보임(서버 함수 adult_logs).
+   비밀 로그는 '비밀 로그' 묶음에만, 게스트는 비밀번호을 넣어야 보임(서버 함수 adult_logs).
    올리기·고치기는 upload.html(#log, #edit-log=ID). TV 화면 그림 바꾸기(settings 'tv_image')도 여기. */
 (function(){
   'use strict';
@@ -128,12 +128,12 @@
       return groupHTML('sc:' + n, n, pub.filter(function(l){ return (l.scenario || PUBAM_SC) === n; }).sort(bySort), bgs[i % bgs.length], i === 0);
     }).join('');
     if (!names.length) html = '<p class="lg-empty">아직 올린 로그가 없어요.</p>';
-    /* 성인 로그: 따로 묶음, 게스트는 비번 */
+    /* 비밀 로그: 따로 묶음, 게스트는 비번 */
     var unlocked = P.isPL() || adultPw !== null;
     var adult = all().filter(function(l){ return l.is_adult; }).sort(bySort);
     if (unlocked ? adult.length : true) {
-      html += groupHTML('adult', '성인 로그', unlocked ? adult : null, '#FFEAF0', false,
-        unlocked ? '' : '<div class="lg-lock"><p>성인 로그는 성인 비밀번호를 넣어야 보여요.</p><form id="lgLock"><label style="position:absolute;left:-9999px" for="lgPw">성인 비밀번호</label><input id="lgPw" type="password" placeholder="성인 비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="lg-lerr" id="lgLErr" role="alert"></p></div>');
+      html += groupHTML('adult', '비밀 로그', unlocked ? adult : null, '#FFEAF0', false,
+        unlocked ? '' : '<div class="lg-lock"><p>비밀 로그는 비밀번호를 넣어야 보여요.</p><form id="lgLock"><label style="position:absolute;left:-9999px" for="lgPw">비밀번호</label><input id="lgPw" type="password" placeholder="비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="lg-lerr" id="lgLErr" role="alert"></p></div>');
     }
     view.innerHTML = html;
     open.forEach(function(id){ var d = $(id); if (d) { d.open = true; opened(d); } });

@@ -1,4 +1,4 @@
-/* 책장 = 기록장: 명장면 · 주사위 명예의 전당 (+ 성인 탭). 서버 records 표 + media 저장소.
+/* 책장 = 기록장: 명장면 · 주사위 명예의 전당 (+ 비밀 탭). 서버 records 표 + media 저장소.
    이미지 중심. 한 장 또는 여러 장 묶음 → 누르면 공통 보기 화면(js/viewer.js)으로 크게·넘겨 보기.
    주소 끝 #scenes / #dice 로 바로 열림. 올리기·고치기는 upload.html(#rec-scenes, #rec-dice, #edit-rec=ID) */
 (function(){
@@ -181,10 +181,10 @@
       html = dl.length ? '<div class="rc-grid">' + dl.map(cardHTML).join('') + '</div>' : '<p class="rc-empty">' + (S.filter === 'all' ? '아직 올린 주사위 기록이 없어요.' : '이 판정의 기록이 아직 없어요.') + '</p>';
     } else {
       if (!P.isPL() && S.pw === null) {
-        html = '<div class="rc-lock"><p>성인 기록이 들어 있어요. 성인 비밀번호를 넣으면 열려요.</p><form id="rcLock"><label style="position:absolute;left:-9999px" for="rcPw">성인 비밀번호</label><input id="rcPw" type="password" placeholder="성인 비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="rc-lerr" id="rcLErr" role="alert"></p></div>';
+        html = '<div class="rc-lock"><p>비밀 기록이 들어 있어요. 비밀번호를 넣으면 열려요.</p><form id="rcLock"><label style="position:absolute;left:-9999px" for="rcPw">비밀번호</label><input id="rcPw" type="password" placeholder="비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="rc-lerr" id="rcLErr" role="alert"></p></div>';
       } else {
         var al = all().filter(function(r){ return r.is_adult; }).sort(byNew);
-        html = al.length ? '<div class="rc-grid">' + al.map(cardHTML).join('') + '</div>' : '<p class="rc-empty">아직 성인 기록이 없어요.</p>';
+        html = al.length ? '<div class="rc-grid">' + al.map(cardHTML).join('') + '</div>' : '<p class="rc-empty">아직 비밀 기록이 없어요.</p>';
       }
     }
     view.innerHTML = html;

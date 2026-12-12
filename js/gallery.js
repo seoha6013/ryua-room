@@ -1,6 +1,6 @@
 /* 액자 = 그림 백업. 서버(artworks)에서 그림을 불러와 HO1 PL / HO2 PL 탭으로 보여 줌.
    달마다 묶음(접기/펼치기) → 그림 카드(접기/펼치기) → 큰 그림 + 댓글.
-   방 안 액자는 PL이 고른 사진(없으면 최근 그림)으로 고정. 성인 그림은 PL이거나 성인 비번을 넣었을 때만 보임. */
+   방 안 액자는 PL이 고른 사진(없으면 최근 그림)으로 고정. 비밀 그림은 PL이거나 비밀번호을 넣었을 때만 보임. */
 (function(){
   'use strict';
   var P = window.PUBAM;
@@ -121,9 +121,9 @@
     var view = $('agView'); if (!view) return;
     document.querySelectorAll('.ag-tab').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.ag === tab ? 'true' : 'false'); });
     if (!loaded) { view.innerHTML = '<p class="ag-empty">' + (err || '그림을 불러오는 중…') + '</p>'; return; }
-    /* 성인 탭: 성인 비번으로 잠김 (PL은 바로). 성인 그림은 HO1·HO2 탭에는 안 나옴 */
+    /* 비밀 탭: 비밀번호으로 잠김 (PL은 바로). 비밀 그림은 HO1·HO2 탭에는 안 나옴 */
     if (tab === 'adult' && !P.isPL() && adultPw === null) {
-      view.innerHTML = '<div class="ag-lock"><p>성인 그림이 들어 있어요. 성인 비밀번호를 넣으면 열려요.</p><form id="agLock"><label style="position:absolute;left:-9999px" for="agPw">성인 비밀번호</label><input id="agPw" type="password" placeholder="성인 비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="ag-lerr" id="agLErr" role="alert"></p></div>';
+      view.innerHTML = '<div class="ag-lock"><p>비밀 그림이 들어 있어요. 비밀번호를 넣으면 열려요.</p><form id="agLock"><label style="position:absolute;left:-9999px" for="agPw">비밀번호</label><input id="agPw" type="password" placeholder="비밀번호" autocomplete="off" required><button type="submit">열기</button></form><p class="ag-lerr" id="agLErr" role="alert"></p></div>';
       return;
     }
     var list = all().filter(function(a){ return tab === 'adult' ? a.is_adult : (a.author === tab && !a.is_adult); })
@@ -141,7 +141,7 @@
         '<summary>' + chev + '<span>' + g.k.replace('-', '년 ') + '월</span><i class="ag-n">' + g.items.length + '</i></summary>' +
         '<div class="ag-list">' + g.items.map(artHTML).join('') + '</div></details>';
     }).join('');
-    if (!html) html = '<p class="ag-empty">' + (tab === 'adult' ? '아직 성인 그림이 없어요.' : '아직 ' + tab.toUpperCase() + ' PL의 그림이 없어요.') + '</p>';
+    if (!html) html = '<p class="ag-empty">' + (tab === 'adult' ? '아직 비밀 그림이 없어요.' : '아직 ' + tab.toUpperCase() + ' PL의 그림이 없어요.') + '</p>';
     var open = [].map.call(view.querySelectorAll('.ag-art[open]'), function(d){ return d.id; });
     view.innerHTML = html;
     open.forEach(function(id){ var d = $(id); if (d) { d.open = true; loadFull(d); } });
