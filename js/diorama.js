@@ -1160,6 +1160,7 @@ function boot(){
   bun.bedSlot = new V3(BED.x - 0.47, 0.98, BED.z + 0.85);   /* HO1이 커져도 발끝 자리는 그대로 (커진 만큼은 베개 쪽으로 감, 이불 밖으로 안 나오게) */
   bun2.bedSlot = new V3(BED.x + 0.47, 0.98, BED.z + 0.85);
   function goSleep(){
+    if (isAway('bed')) return;
     if (sleep.on || Bus.mode !== 'room' || fl.active) return;
     walkTo(BED_SIDE[0].x, BED_SIDE[0].z, Math.PI / 2 + bedYaw, () => { sleep.on = true; Bus.audio.hop(); });
   }
@@ -1179,6 +1180,7 @@ function boot(){
   const NIGHT_BG = new THREE.Color(0x2B2F55), DAY_BG = new THREE.Color(0xffffff);
   const eggBlocked = () => Bus.mode !== 'room' || fl.active || edit.on || cook.on || cook.eat || lift.on || lift.fall || act || seat.on || seat.k > 0 || water.on;
   function bedTap(){
+    if (isAway('bed')) return;
     if (eggBlocked() || sleep.on) return;
     bedJig.v += reduced() ? 3 : 6;                      /* 첫 누름부터 바로 출렁 */
     const now = performance.now();
@@ -1193,6 +1195,7 @@ function boot(){
     }, 1200);
   }
   function startEgg(){
+    if (isAway('bed')) return;
     if (egg.on || eggBlocked()) return;
     closeActMenu(); cookMenu.hidden = true; keys.clear();
     walkTo(BED_SIDE[0].x, BED_SIDE[0].z, Math.PI / 2 + bedYaw, () => { if (!eggBlocked()) { egg.on = true; egg.t = 0; egg.heartT = 0.3; } });
@@ -1381,6 +1384,7 @@ function boot(){
   }
   Object.values(SEATS).forEach(S => { S.yaw0 = S.yaw.slice(); });
   function sitDown(where){
+    if (isAway(where)) return;                            /* 보관함에 넣은 소파·식탁·욕조엔 못 앉음 */
     if (seat.on || sleep.on || seat.k > 0 || Bus.mode !== 'room' || fl.active) return;
     const S = SEATS[where];
     seatWalk(S, 0, () => { seat.where = where; seat.on = true; Bus.audio.hop(); if (where === 'table') tableHint(); if (where === 'bath') { Bus.audio.poof(); bathFx.talkT = 0.9; } });
@@ -1411,6 +1415,7 @@ function boot(){
   /* 냉장고 문: 누르면 HO1이 앞으로 가고 문이 열림. 다시 누르면 닫힘 */
   const FRIDGE_SPOT = { x: FRIDGE.x - 1.1, z: FRIDGE.z + 1.25, face: Math.PI * 0.8 };   /* 열린 문 왼쪽에 서서 안을 봄 */
   function toggleFridge(){
+    if (isAway('fridge')) return;
     if (beer) { cancelBeer(); return; }
     const open = fridgeDoor.target < 0.5;
     fridgeDoor.target = open ? 1.95 : 0;
@@ -1624,6 +1629,7 @@ function boot(){
     if (b.dataset.bake) startCook(b.dataset.bake);
   });
   function openCookMenu(){
+    if (isAway('kitchen') || isAway('table')) return;      /* 요리는 주방·식탁이 다 있어야 (구운 쿠키를 식탁에 놓음) */
     if (cook.on || Bus.mode !== 'room' || edit.on) return;
     if (sleep.on) wakeUp(); if (seat.on) standUp();
     cookMenu.hidden = false;
@@ -1631,6 +1637,7 @@ function boot(){
   }
   const fxOf = s => (s.fx = s.fx || { sway: 0, shiver: 0, hold: 0 });
   function startCook(who){
+    if (isAway('kitchen') || isAway('table')) return;
     if (cook.on || water.on) return;
     if (sleep.on) wakeUp(); if (seat.on) standUp();
     dropTray(); hush('ho1'); hush('ho2');
@@ -2154,7 +2161,7 @@ function boot(){
   let beer = null;
   const beerRoll = () => { let r = Math.random(); for (const [k, p] of BEER_ODDS) { if ((r -= p) < 0) return k; } return 'take'; };
   const faceTo = (s, p) => Math.atan2(p.x - s.pos.x, p.z - s.pos.z);
-  function canBeer(){ return canInteract() && !act && actMenu.hidden && cookMenu.hidden && fridgeDoor.target > 0.5; }
+  function canBeer(){ return !isAway('fridge') && canInteract() && !act && actMenu.hidden && cookMenu.hidden && fridgeDoor.target > 0.5; }
   /* 문이 열려 있으면 맥주 위에 동그란 🍺 버튼이 떠서 어디가 술인지 바로 보임 (버튼을 눌러도 시작) */
   const beerCss = document.createElement('style');
   beerCss.textContent =
@@ -2445,6 +2452,9 @@ function boot(){
   }
   document.addEventListener('pubam-quotes', () => { if (mono.show && !window.PUBAM_QUOTES.bubbles().some(q => q.id === mono.last)) monoHide(); });
 
+  /* 가구 보관함: 집어넣은 가구 id (가구 배치 편집에서 넣고 뺌). 넣은 가구는 안 보이고, 부딪히지 않고, 눌러도 반응 없음 */
+  const AWAY = new Set();
+  const isAway = id => AWAY.has(id);
   const OBST = [
     { x: -2.0, z: -4.1, r: 1.35 }, { x: 2.3, z: -4.2, r: 1.45 }, { x: 3.75, z: 2.9, r: 0.55 },
     { x: -3.9, z: 3.8, r: 0.62 },
@@ -2461,6 +2471,7 @@ function boot(){
   function resolve(p){
     p.x = clamp(p.x, -BOUND, BOUND); p.z = clamp(p.z, -BOUND, BOUND);
     for (const o of OBST) {
+      if (o.off) continue;                                 /* 보관함에 넣은 가구 자리는 지나갈 수 있음 */
       const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), min = o.r + BUN_R;
       if (d < min) { const k = min / (d || 1e-4); p.x = o.x + dx * k; p.z = o.z + dz * k; }
     }
@@ -3002,11 +3013,12 @@ function boot(){
     g.updateMatrixWorld(true);
     const it = { id, name, g, r, ry0: g.rotation.y, home: { x: g.position.x, z: g.position.z, ry: g.rotation.y }, deps: [], meshes: [] };
     deps.forEach(d => it.deps.push({ local: g.worldToLocal(d.at.clone()), set: d.set }));
+    it.obsts = deps.filter(d => d.obst).map(d => d.obst);
     g.traverse(o => { if (o.isMesh) { it.meshes.push(o); o.userData.movable = it; } });
     movables.push(it);
     return it;
   }
-  const obstDep = o => ({ at: new V3(o.x, 0, o.z), set: w => { o.x = w.x; o.z = w.z; } });
+  const obstDep = o => ({ at: new V3(o.x, 0, o.z), set: w => { o.x = w.x; o.z = w.z; }, obst: o });
   const spotDep = sp => { const f0 = sp.face; return { at: new V3(sp.x, 0, sp.z), set: (w, dy) => { sp.x = w.x; sp.z = w.z; if (f0 != null) sp.face = f0 + dy; } }; };
   const trigDep = t => ({ at: new V3(t.x, 0, t.z), set: w => { t.x = w.x; t.z = w.z; } });
   const vecDep = v => ({ at: v.clone(), set: w => v.copy(w) });
@@ -3064,6 +3076,22 @@ function boot(){
     p.meshes.forEach(m => m.material.color.set(p.cur || p.orig));
   }
 
+  /* 보관함: 메뉴를 여는 가구(TV·서랍장·우체통·책장·화분)는 사이트 길잡이라 넣을 수 없음 */
+  const STORABLE = new Set(['sofa', 'table', 'kitchen', 'fridge', 'bath', 'lamp', 'bed']);
+  function setAway(it, on){
+    on = !!on && STORABLE.has(it.id);
+    if (on) AWAY.add(it.id); else AWAY.delete(it.id);
+    it.g.visible = !on;
+    it.g.traverse(o => o.layers.set(on ? 1 : 0));        /* 1번 층 = 그리지도, 누르지도 않음 */
+    it.obsts.forEach(o => { o.off = on; });
+    if (it.id === 'lamp') lampLight.visible = !on;
+    if (it.id === 'fridge' && on) { cancelBeer(); fridgeDoor.target = 0; }
+    if (it.id === 'table' && tray) tray.g.visible = !on;   /* 식탁 위 쿠키 쟁반도 같이 */
+    if (on && seat.where === it.id && (seat.on || seat.k > 0)) standUp();
+    if (on && it.id === 'bed') { endEgg(); if (sleep.on) wakeUp(); }
+    if (on && (it.id === 'kitchen' || it.id === 'table')) cancelCook();
+  }
+
   function applyDeps(it){
     it.g.updateMatrixWorld(true);
     const dy = it.g.rotation.y - it.ry0;
@@ -3081,6 +3109,7 @@ function boot(){
       o[it.id] = { x: +it.g.position.x.toFixed(3), z: +it.g.position.z.toFixed(3), ry: +it.g.rotation.y.toFixed(4) };
       const c = (it.paint || []).map(p => p.cur);                                   /* 바꾼 색 (안 바꾼 부분은 null) */
       if (c.some(Boolean)) o[it.id].c = c;
+      if (isAway(it.id)) o[it.id].away = 1;                                     /* 보관함에 넣은 가구 */
     });
     return o;
   }
@@ -3090,6 +3119,7 @@ function boot(){
       const d = data[it.id]; if (!d) return;
       placeItem(it, d.x, d.z, d.ry);
       (it.paint || []).forEach((p, i) => setPaint(it, i, d.c && d.c[i] || null));
+      setAway(it, d.away);
     });
     resolve(bun.pos); resolve(bun2.pos);
   }
@@ -3140,6 +3170,8 @@ function boot(){
     '<div class="lb-tools" id="lbTools" hidden>' +
       '<span class="lb-sel" id="lbSel" aria-live="polite">가구를 눌러 끌어서 옮기세요</span>' +
       '<button type="button" class="lb-btn" id="lbRot" disabled>돌리기</button>' +
+      '<button type="button" class="lb-btn" id="lbAway" hidden>집어넣기</button>' +
+      '<button type="button" class="lb-btn" id="lbStore" aria-expanded="false" aria-controls="lbStoreBox">보관함</button>' +
       '<button type="button" class="lb-btn" id="lbPaint" hidden aria-expanded="false" aria-controls="lbPal">색 바꾸기</button>' +
       '<button type="button" class="lb-btn" id="lbReset">처음 배치로</button>' +
       '<button type="button" class="lb-btn" id="lbCopy">배치 코드 복사</button>' +
@@ -3149,6 +3181,11 @@ function boot(){
       '<div class="lb-parts" id="lbParts"></div>' +
       '<div class="lb-sw" id="lbSw"></div>' +
       '<div class="lb-row"><label class="lb-free">직접 고르기 <input type="color" id="lbColor"></label><button type="button" class="lb-btn lb-sm" id="lbOrig">원래 색</button></div>' +
+    '</div>' +
+    '<div class="lb-pal" id="lbStoreBox" hidden role="group" aria-label="보관함">' +
+      '<div class="lb-sel">보관함 · 눌러서 꺼내기</div>' +
+      '<div class="lb-parts" id="lbStoreList"></div>' +
+      '<div class="lb-empty" id="lbStoreEmpty">비어 있어요. 소파·식탁·주방·냉장고·욕조·조명·침대를 골라 \'집어넣기\'를 누르세요</div>' +
     '</div>' +
     '<textarea class="lb-code" id="lbCode" readonly hidden aria-label="배치 코드"></textarea>';
   const css = document.createElement('style');
@@ -3171,6 +3208,7 @@ function boot(){
     '.lb-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1F1B24}.lb-btn:disabled{opacity:.4;cursor:default}' +
     '.lb-main{background:#5565AA;color:#fff;border-color:#2E3870;box-shadow:0 3px 0 #2E3870}' +
     '.lb-sel{font-weight:700;font-size:13px;color:#3a4166;padding:0 8px}' +
+    '.lb-empty{font:600 12px/1.5 Quicksand,Nunito,"Gowun Dodum",sans-serif;color:#6a7090;padding:0 8px}.lb-empty[hidden]{display:none}' +
     '.lb-code{width:min(420px,calc(100vw - 48px));height:90px;border-radius:14px;border:1.5px solid #cfd4e6;padding:10px;font:12px/1.4 ui-monospace,monospace;background:#fff}' +
     'body.layout-edit .dock,body.layout-edit #hotspots,body.layout-edit .hint,body.layout-edit .pb-who{display:none}' +
     'body:not([data-mode="room"]) .layout-bar{display:none}' +
@@ -3193,6 +3231,7 @@ function boot(){
     selRing.visible = !!it;
     $('lbRot').disabled = !it;
     $('lbSel').textContent = it ? it.name + ' 선택됨 · 끌어서 옮기기' : '가구를 눌러 끌어서 옮기세요';
+    $('lbAway').hidden = !(it && STORABLE.has(it.id));
     const canPaint = !!(it && it.paint && it.paint.length);
     $('lbPaint').hidden = !canPaint;
     if (!canPaint) showPal(false); else if (!$('lbPal').hidden) { palPart = 0; drawPal(); }
@@ -3209,13 +3248,21 @@ function boot(){
     $('lbSw').innerHTML = SWATCHES.map(([n, c]) => '<button type="button" data-sw="' + c + '" style="--c:' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (now === c) + '"></button>').join('');
     $('lbColor').value = now;
   }
+  /* 보관함 목록: 넣은 가구마다 '꺼내기' 버튼. 꺼내면 넣기 전 자리에 다시 나타나고 선택됨 */
+  function drawStore(){
+    const list = movables.filter(it => isAway(it.id));
+    $('lbStore').textContent = list.length ? '보관함 ' + list.length : '보관함';
+    $('lbStoreList').innerHTML = list.map(it => '<button type="button" data-out="' + it.id + '">' + it.name + ' 꺼내기</button>').join('');
+    $('lbStoreEmpty').hidden = list.length > 0;
+  }
+  function showStore(on){ $('lbStoreBox').hidden = !on; $('lbStore').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) drawStore(); }
   function paintSel(hex){ if (!edit.sel) return; setPaint(edit.sel, palPart, hex); drawPal(); }
   function setEdit(on){
     if (on) endEgg();
     if (on && sleep.on) wakeUp();
     if (on && seat.on) standUp();
     if (on) { cancelCook(); closeActMenu(); endAct(); cancelBeer(); }                                 /* 가구 배치 편집을 열면 요리 취소 */
-    edit.on = on; select(null); showPal(false);
+    edit.on = on; select(null); showPal(false); showStore(false); drawStore();
     document.body.classList.toggle('layout-edit', on);
     $('lbTools').hidden = !on; $('lbToggle').hidden = on; $('lbCode').hidden = true;
     bun.moving = false; bun.target = null; keys.clear();
@@ -3223,10 +3270,24 @@ function boot(){
   $('lbToggle').addEventListener('click', () => setEdit(true));
   $('lbRot').addEventListener('click', () => { if (edit.sel) placeItem(edit.sel, edit.sel.g.position.x, edit.sel.g.position.z, edit.sel.g.rotation.y + Math.PI / 4); });
   $('lbReset').addEventListener('click', () => {
-    movables.forEach(it => { placeItem(it, it.home.x, it.home.z, it.home.ry); it.paint.forEach((p, i) => setPaint(it, i, null)); });
+    movables.forEach(it => { placeItem(it, it.home.x, it.home.z, it.home.ry); it.paint.forEach((p, i) => setPaint(it, i, null)); setAway(it, false); });
+    drawStore(); showStore(false);
     resolve(bun.pos); resolve(bun2.pos); if (!$('lbPal').hidden) drawPal();
   });
-  $('lbPaint').addEventListener('click', () => showPal($('lbPal').hidden));
+  $('lbPaint').addEventListener('click', () => { showStore(false); showPal($('lbPal').hidden); });
+  $('lbAway').addEventListener('click', () => {
+    const it = edit.sel; if (!it || !STORABLE.has(it.id)) return;
+    setAway(it, true); select(null); showPal(false); drawStore();
+    $('lbSel').textContent = '보관함에 넣었어요 · ' + it.name;
+  });
+  $('lbStore').addEventListener('click', () => { showPal(false); showStore($('lbStoreBox').hidden); });
+  $('lbStoreList').addEventListener('click', e => {
+    const b = e.target.closest('[data-out]'); if (!b) return;
+    const it = movables.find(m => m.id === b.dataset.out); if (!it) return;
+    setAway(it, false); resolve(bun.pos); resolve(bun2.pos);
+    select(it); drawStore();
+    if (!movables.some(m => isAway(m.id))) showStore(false);
+  });
   $('lbParts').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) { palPart = +b.dataset.part; drawPal(); } });
   $('lbSw').addEventListener('click', e => { const b = e.target.closest('[data-sw]'); if (b) paintSel(b.dataset.sw); });
   $('lbColor').addEventListener('input', e => { if (edit.sel) setPaint(edit.sel, palPart, e.target.value); });
@@ -3628,6 +3689,7 @@ function boot(){
       burstPetals(reduced() ? 6 : 18);
       hop(4.6);
     },
+    get away(){ return [...AWAY]; },
     get sprout(){ return { stage: sprout.stage, g: sprout.g.x, bloom: sprout.bloom.x }; },
     celebrate(){
       hop(4.6);
@@ -4031,7 +4093,7 @@ function boot(){
       /* 메뉴가 아닌 말풍선(주방 = 요리하기)은 가구 위 자리 */
       const s = toScreen(g ? g.localToWorld(tmp.copy(g.userData.anchor)) : kitchen.localToWorld(tmp.set(-0.25, 1.15, 0.3)));
       const off = s.behind || s.x < -40 || s.x > window.innerWidth + 40 || s.y < 20 || s.y > window.innerHeight;
-      el.classList.toggle('is-hidden', !showHot || off || (!g && (cook.on || !!cook.eat || !cookMenu.hidden || !bubs.ho1.hidden || !bubs.ho2.hidden)));   /* 요리 중엔 '요리하기' 숨김 */
+      el.classList.toggle('is-hidden', !showHot || off || (!g && (isAway('kitchen') || isAway('table') || cook.on || !!cook.eat || !cookMenu.hidden || !bubs.ho1.hidden || !bubs.ho2.hidden)));   /* 요리 중엔 '요리하기' 숨김 */
       el.classList.toggle('is-near', id === nearId);
       const half = (el.offsetWidth || 0) / 2, cx = Math.min(Math.max(s.x, half + 8), window.innerWidth - half - 8);
       el.style.setProperty('--tail', (s.x - cx).toFixed(1) + 'px');
